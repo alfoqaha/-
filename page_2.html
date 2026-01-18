@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>طلبات الحجوزات - استديو لقطة العمر</title>
+
+  <style>
+    /* تنسيق عام للصفحة */
+    body {
+      font-family: "Cairo", sans-serif; /* نوع الخط */
+      background: linear-gradient(135deg, #d8b4ff, #4b0082); /* خلفية متدرجة الألوان */
+      color: #fff; /* لون النص */
+      margin: 0;
+      padding: 0;
+      text-align: center; /* توسيط النصوص */
+    }
+
+    /* تنسيق العنوان الرئيسي */
+    h1 {
+      margin-top: 30px; /* مسافة من الأعلى */
+    }
+
+    /* تصميم الجدول الذي يعرض الحجوزات */
+    table {
+      margin: 30px auto; /* توسيط الجدول */
+      border-collapse: collapse; /* إزالة الفراغات بين خلايا الجدول */
+      width: 80%; /* عرض الجدول */
+      background: #fff; /* خلفية الجدول */
+      color: #000; /* لون الخط داخل الجدول */
+      border-radius: 15px; /* حواف دائرية */
+      overflow: hidden; /* يخفي الزوايا الخارجة */
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3); /* ظل للجدول */
+    }
+
+    /* تنسيق رؤوس وأعمدة الجدول */
+    th, td {
+      padding: 12px 15px; /* مسافة داخلية */
+      border-bottom: 1px solid #ddd; /* خط فاصل بين الصفوف */
+      text-align: center; /* توسيط المحتوى */
+    }
+
+    /* خلفية رأس الجدول */
+    th {
+      background-color: #4b0082; /* لون بنفسجي للرأس */
+      color: white; /* لون الخط أبيض */
+      font-size: 18px;
+    }
+
+    /* عند تمرير الماوس على صف الجدول */
+    tr:hover {
+      background-color: #f3e6ff; /* يغير لونه */
+    }
+
+    /* رسالة "لا توجد طلبات" */
+    #noData {
+      color: yellow;
+      font-size: 20px;
+      margin-top: 50px;
+    }
+
+    /* تصميم زر مسح الطلبات */
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 15px;
+      background-color: #c4b4cf;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 16px;
+    }
+
+    /* تأثير عند تمرير الماوس على الزر */
+    button:hover {
+      background-color: #6a0dad;
+      color: #fff;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- عنوان الصفحة -->
+  <h1>طلبات الحجوزات الواردة</h1>
+
+  <!-- جدول عرض الطلبات -->
+  <table id="ordersTable">
+    <thead>
+      <tr>
+        <th>الاسم</th>
+        <th>رقم الهاتف</th>
+        <th>المناسبة</th>
+        <th>التاريخ</th>
+        <th>الوقت</th>
+      </tr>
+    </thead>
+
+    <!-- جسم الجدول (سيتعبأ تلقائياً عبر الجافاسكربت) -->
+    <tbody id="ordersBody"></tbody>
+  </table>
+
+  <!-- رسالة في حال ما في طلبات -->
+  <div id="noData" style="display:none;">لا توجد طلبات حالياً</div>
+
+  <!-- زر لمسح جميع الطلبات -->
+  <button onclick="clearData()">مسح جميع الطلبات</button>
+
+  <script>
+    // جلب عناصر من الصفحة
+    const tableBody = document.getElementById('ordersBody');
+    const noData = document.getElementById('noData');
+
+    // قراءة الطلبات من التخزين المحلي (localStorage)
+    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+    // إذا لم يوجد أي طلب، نعرض رسالة "لا توجد طلبات"
+    if (orders.length === 0) {
+      noData.style.display = 'block';
+    } else {
+      // إذا في طلبات، نمر على كل طلب وننشئ صف داخل الجدول
+      orders.forEach(order => {
+        // إنشاء صف جديد في الجدول
+        const row = document.createElement('tr');
+
+        // تعبئة الصف ببيانات الطلب
+        row.innerHTML = `
+          <td>${order.name}</td>   <!-- اسم الزبون -->
+          <td>${order.phone}</td>  <!-- رقم الهاتف -->
+          <td>${order.event}</td>  <!-- نوع المناسبة -->
+          <td>${order.date}</td>   <!-- التاريخ -->
+          <td>${order.time}</td>   <!-- الوقت -->
+        `;
+
+        // إضافة الصف إلى جسم الجدول
+        tableBody.appendChild(row);
+      });
+    }
+
+    // دالة لمسح جميع الطلبات
+    function clearData() {
+      // تأكيد قبل الحذف
+      if (confirm('هل أنت متأكد من حذف جميع الطلبات؟')) {
+        localStorage.removeItem('orders'); // حذف الطلبات من التخزين
+        location.reload(); // تحديث الصفحة بعد الحذف
+      }
+    }
+  </script>
+
+</body>
+</html>
